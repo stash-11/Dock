@@ -26,7 +26,10 @@ function sanitizeName(value) {
 
 function normalizeId(value) {
     var id = String(value || "").trim()
-    return id.endsWith(".desktop") ? id.slice(0, -8) : id
+    if (!id.endsWith(".desktop")) return id
+    var stripped = id.slice(0, -8)
+    // Keep ids such as "org.telegram.desktop" (see DockModelBase.normalizeId).
+    return /^[^.]+\.[^.]+$/.test(stripped) ? id : stripped
 }
 
 function customIconFile(customIcons, id) {

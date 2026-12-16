@@ -16,7 +16,13 @@ var LAYOUT_OPTS = {
 
 function normalizeId(value) {
     var id = String(value || "").trim()
-    return id.endsWith(".desktop") ? id.slice(0, -8) : id
+    if (!id.endsWith(".desktop")) return id
+    var stripped = id.slice(0, -8)
+    // A desktop-file suffix is only stripped when what remains is not a
+    // two-part reverse-DNS name: "org.telegram.desktop" is Telegram's real app
+    // id (its file is org.telegram.desktop.desktop), not "org.telegram".
+    if (/^[^.]+\.[^.]+$/.test(stripped)) return id
+    return stripped
 }
 
 // Combines the shell's app-library view with the desktop-entry index. The

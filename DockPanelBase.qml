@@ -440,11 +440,12 @@ Item {
   }
 
   function desktopIdForWindow(window) {
-    var raw = String(window.appId || window.desktopId || window.className || window.initialClass || "").replace(/\.desktop$/, "")
+    var raw = String(window.appId || window.desktopId || window.className || window.initialClass || "")
+    raw = DockModel.normalizeId(raw)
     var lower = raw.toLowerCase()
     for (var i = 0; i < root.appEntries.length; i++) {
       var entry = root.appEntries[i] || {}
-      var id = String(entry.id || "").replace(/\.desktop$/, "")
+      var id = DockModel.normalizeId(entry.id)
       var name = String(entry.name || "").toLowerCase()
       if (id && id.toLowerCase() === lower) return id
       if (name && lower.indexOf(name) !== -1) return id
@@ -750,7 +751,7 @@ Item {
   // Omarchy 4.0.3 scopes appLibrary away from panel plugins. Keep using the
   // shell service when available, with the UWSM desktop-entry path as fallback.
   function launchApp(id, name) {
-    var appId = String(id || "").replace(/\.desktop$/, "")
+    var appId = DockModel.normalizeId(id)
     if (!appId) return false
     if (root.shell && root.shell.appLibrary && typeof root.shell.appLibrary.launch === "function") {
       root.shell.appLibrary.launch(appId, String(name || appId))
@@ -1064,7 +1065,8 @@ Item {
       var values = ToplevelManager.toplevels.values
       for (var i = values.length - 1; i >= 0; i--) {
         var window = values[i]
-        var windowId = String(window.appId || window.desktopId || window.className || "").replace(/\.desktop$/, "")
+        var windowId = String(window.appId || window.desktopId || window.className || "")
+        windowId = DockModel.normalizeId(windowId)
         if (windowId === id && typeof window.close === "function") { window.close(); return }
       }
     } catch (error) {}

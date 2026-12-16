@@ -466,3 +466,9 @@ test("app spacing saves independently and migrates existing settings", () => {
   assert.equal(wide.totalWidth - narrow.totalWidth, 40)
   assert.equal(wide.placements.b.x - narrow.placements.b.x, 20)
 })
+
+test("keeps app ids that legitimately end in .desktop (Telegram)", () => {
+  assert.equal(model.normalizeId("org.telegram.desktop"), "org.telegram.desktop")
+  assert.equal(model.normalizeId("org.telegram.desktop.desktop"), "org.telegram.desktop")
+  assert.deepEqual(Array.from(model.parsePinned('{"pinned":["org.telegram.desktop","code.desktop"]}')), ["org.telegram.desktop", "code"])
+})
